@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>FluencyNexus Prototype</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#136dec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101822",
+                        "surface-dark": "#192433",
+                        "surface-light": "#ffffff",
+                        "surface-lighter": "#233348",
+                        "text-secondary": "#92a9c9",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "Noto Sans", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem", 
+                        "lg": "0.5rem", 
+                        "xl": "0.75rem", 
+                        "2xl": "1rem", 
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Lexend', sans-serif; min-height: 100dvh; }
+        /* Utility for hiding scrollbars */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .tappable-word {
+            cursor: pointer;
+            border-radius: 2px;
+            transition: background-color 0.15s ease;
+        }
+        .tappable-word:active { background-color: rgba(19, 109, 236, 0.3); }
+        .tappable-word.active-word { background-color: rgba(19, 109, 236, 0.4); color: #60a5fa; font-weight: 500; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .material-symbols-outlined.fill-current { font-variation-settings: 'FILL' 1; }
+    </style>
+    
+    <!-- React Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-[#111418] dark:text-white transition-colors duration-200">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // 1. Setup
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- COMPONENTS ---
+
+        // Screen 1: Welcome
+        const WelcomeScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-screen w-full flex-col overflow-hidden">
+                    <div className="relative flex-1 w-full max-h-[60vh] overflow-hidden rounded-b-[2.5rem] shadow-2xl z-10">
+                        <div className="w-full h-full bg-center bg-no-repeat bg-cover transform scale-105" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuADAzDJ5SpxaEoGUxw4k0yML6YUA_DkvWc_6k4zb-4of2LQZlNI7Izkn-9HquGOTtJuKgsfojRnmqBVTLX66tKGhrXFDH56TqHab1_JeY_Q-06WX-L5FAaqB37-BH83RCIVM4oYiIwi9B6gzBy3eJG-yMOU8o7RDpxHYHzkStT-JOxVVG6rKcMWjUDXv3AuTyKRpITLvtUwc3OjSnSaDAvC04NpkmdLbUakCPE4E-xZmsu-UItm5jFL7tX0vsj3s3PIcafJCqUtG3s")'}}></div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/40 to-transparent opacity-90 dark:opacity-80"></div>
+                        <div className="absolute top-14 left-0 right-0 flex justify-center">
+                            <div className="flex items-center gap-2 bg-background-dark/30 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
+                                <span className="material-symbols-outlined text-primary text-2xl">language</span>
+                                <span className="text-white font-bold tracking-wide text-sm">FluencyNexus</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="flex flex-col items-center justify-between flex-1 w-full px-6 pt-8 pb-10 z-20">
+                        <div className="flex flex-col items-center text-center gap-2 max-w-md">
+                            <h1 className="text-[#111418] dark:text-white tracking-tight text-[32px] md:text-[40px] font-extrabold leading-[1.15]">
+                                Dominar el inglés <br/><span className="text-primary">es posible</span>
+                            </h1>
+                            <p className="text-[#637588] dark:text-[#94a3b8] text-base font-normal leading-relaxed pt-2 px-2">
+                                La forma más eficiente de aprender. Integra estudio asincrónico con práctica en vivo para resultados reales.
+                            </p>
+                            <div className="flex gap-2 mt-6">
+                                <div className="w-6 h-1.5 bg-primary rounded-full"></div>
+                                <div className="w-1.5 h-1.5 bg-gray-300 dark:bg-gray-700 rounded-full"></div>
+                                <div className="w-1.5 h-1.5 bg-gray-300 dark:bg-gray-700 rounded-full"></div>
+                            </div>
+                        </div>
+                        <div className="w-full max-w-[480px] flex flex-col gap-3 mt-6">
+                            <button onClick={() => navigate('/dashboard')} className="flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-5 bg-primary hover:bg-primary/90 transition-colors text-white text-base font-bold leading-normal tracking-[0.015em] shadow-lg shadow-primary/20">
+                                <span className="truncate">Registrarse</span>
+                            </button>
+                            <button onClick={() => navigate('/dashboard')} className="flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-5 bg-transparent border-2 border-gray-200 dark:border-gray-700 hover:border-primary/50 hover:bg-primary/5 text-[#111418] dark:text-white transition-all text-base font-bold leading-normal tracking-[0.015em]">
+                                <span className="truncate">Iniciar Sesión</span>
+                            </button>
+                        </div>
+                        <div className="h-2 w-full"></div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Common Bottom Nav (used in Dashboard, Tutors, Profile)
+        const BottomNav = () => {
+            const navigate = useNavigate();
+            const location = useLocation();
+
+            const isActive = (path) => location.pathname === path;
+            const getIconClass = (path) => isActive(path) ? "text-primary dark:text-white fill-current" : "text-gray-400 dark:text-[#92a9c9] hover:text-primary dark:hover:text-white";
+
+            return (
+                <div className="fixed bottom-0 left-0 right-0 bg-surface-light dark:bg-[#111822] border-t border-gray-200 dark:border-[#233348] pb-safe z-50">
+                    <div className="flex items-center justify-around h-16 max-w-lg mx-auto">
+                        <button onClick={() => navigate('/dashboard')} className={`flex flex-col items-center gap-1 w-full transition-colors ${getIconClass('/dashboard')}`}>
+                            <span className="material-symbols-outlined text-[24px]">dashboard</span>
+                            <span className="text-[10px] font-medium">Inicio</span>
+                        </button>
+                        <button onClick={() => navigate('/import')} className={`flex flex-col items-center gap-1 w-full transition-colors ${getIconClass('/import')}`}>
+                            <span className="material-symbols-outlined text-[24px]">school</span>
+                            <span className="text-[10px] font-medium">Import</span>
+                        </button>
+                        <button onClick={() => navigate('/tutors')} className={`flex flex-col items-center gap-1 w-full transition-colors ${getIconClass('/tutors')}`}>
+                            <span className="material-symbols-outlined text-[24px]">cast_for_education</span>
+                            <span className="text-[10px] font-medium">Tutores</span>
+                        </button>
+                        <button onClick={() => navigate('/profile')} className={`flex flex-col items-center gap-1 w-full transition-colors ${getIconClass('/profile')}`}>
+                            <span className="material-symbols-outlined text-[24px]">person</span>
+                            <span className="text-[10px] font-medium">Perfil</span>
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // Screen 2: Dashboard
+        const DashboardScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="bg-background-light dark:bg-background-dark text-[#111822] dark:text-white font-display overflow-x-hidden min-h-screen pb-24">
+                    {/* Top AppBar */}
+                    <div className="flex flex-col gap-2 bg-surface-light dark:bg-background-dark p-4 pb-2 sticky top-0 z-10 border-b border-gray-200 dark:border-gray-800">
+                        <div className="flex items-center h-12 justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="relative">
+                                    <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 ring-2 ring-primary/30" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCX58VZr8bLW8NVw2GduTFVBRYOkKtqBXIKRo8n6YGDp5CE-5dVlSxdiRStHeW4LUi7vxlFUoB1imv-Mi9Zx78VKJcbeu0YYZJKx8SvdJhmi487OvqjnrLp-_WaAxWg4xS0O_BukuYkrdmVdx-S45XRzW2deBmSvK5bEWYB0Hgc9SHawykBcffiJ2eTaSh3DeXjt8U5TVnKFVWFmbf2JvfExiEisBEtQHVwCQiRoQrOoMN73JAuzV1GRm3qaF_17oZLSwf67FMk-S4")'}}></div>
+                                    <div className="absolute -bottom-1 -right-1 bg-green-500 border-2 border-surface-light dark:border-background-dark rounded-full size-4"></div>
+                                </div>
+                                <div>
+                                    <p className="text-sm text-gray-500 dark:text-[#92a9c9] font-normal leading-tight">Bienvenido de nuevo,</p>
+                                    <p className="text-[#111822] dark:text-white tracking-light text-lg font-bold leading-tight">Alex Rivera</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="flex items-center bg-orange-500/10 px-2 py-1 rounded-full gap-1">
+                                    <span className="material-symbols-outlined text-orange-500 text-[18px]">local_fire_department</span>
+                                    <span className="text-orange-500 font-bold text-xs">12 días</span>
+                                </div>
+                                <button className="flex items-center justify-center rounded-full size-10 bg-transparent hover:bg-gray-100 dark:hover:bg-[#1f2b3e] transition-colors text-[#111822] dark:text-white">
+                                    <span className="material-symbols-outlined text-[24px]">notifications</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {/* Stats */}
+                    <div className="px-4 py-6">
+                        <div className="bg-gradient-to-br from-[#1E293B] to-[#0F172A] dark:from-[#192433] dark:to-[#111822] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-[#324867] relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                            <div className="relative z-10 flex flex-col items-center justify-center text-center gap-4">
+                                <div className="relative size-40">
+                                    <svg className="size-full rotate-[-90deg]" viewBox="0 0 36 36">
+                                        <path className="text-gray-700 dark:text-[#233348]" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="3"></path>
+                                        <path className="text-primary drop-shadow-[0_0_10px_rgba(19,109,236,0.5)]" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeDasharray="75, 100" strokeLinecap="round" strokeWidth="3"></path>
+                                    </svg>
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span className="text-4xl font-bold text-[#111822] dark:text-white">B1</span>
+                                        <span className="text-xs font-medium text-gray-500 dark:text-[#92a9c9]">Intermedio</span>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    <h2 className="text-[#111822] dark:text-white text-lg font-bold">75% hacia el nivel B2</h2>
+                                    <p className="text-gray-500 dark:text-[#92a9c9] text-sm">¡Estás a 3 lecciones de subir de nivel!</p>
+                                </div>
+                                <button onClick={() => navigate('/smart-review')} className="bg-primary hover:bg-primary/90 text-white text-sm font-semibold py-2 px-6 rounded-full transition-colors w-full mt-2">
+                                    Ver Smart Review
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {/* Charts */}
+                    <div className="px-4 pb-2">
+                        <h3 className="text-[#111822] dark:text-white text-lg font-bold mb-4 px-1">Desglose de Habilidades</h3>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="bg-white dark:bg-[#192433] p-4 rounded-xl border border-gray-100 dark:border-[#324867] shadow-sm flex flex-col gap-3">
+                                <div className="flex items-center justify-between">
+                                    <div className="bg-purple-500/20 p-2 rounded-lg text-purple-500">
+                                        <span className="material-symbols-outlined text-[20px]">book_2</span>
+                                    </div>
+                                    <span className="text-sm font-bold text-[#111822] dark:text-white">80%</span>
+                                </div>
+                                <div>
+                                    <p className="text-gray-500 dark:text-[#92a9c9] text-xs font-medium uppercase tracking-wider mb-2">Vocabulario</p>
+                                    <div className="h-1.5 w-full bg-gray-200 dark:bg-[#233348] rounded-full overflow-hidden">
+                                        <div className="h-full bg-purple-500 rounded-full" style={{width: '80%'}}></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-white dark:bg-[#192433] p-4 rounded-xl border border-gray-100 dark:border-[#324867] shadow-sm flex flex-col gap-3">
+                                <div className="flex items-center justify-between">
+                                    <div className="bg-emerald-500/20 p-2 rounded-lg text-emerald-500">
+                                        <span className="material-symbols-outlined text-[20px]">spellcheck</span>
+                                    </div>
+                                    <span className="text-sm font-bold text-[#111822] dark:text-white">65%</span>
+                                </div>
+                                <div>
+                                    <p className="text-gray-500 dark:text-[#92a9c9] text-xs font-medium uppercase tracking-wider mb-2">Gramática</p>
+                                    <div className="h-1.5 w-full bg-gray-200 dark:bg-[#233348] rounded-full overflow-hidden">
+                                        <div className="h-full bg-emerald-500 rounded-full" style={{width: '65%'}}></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {/* Upcoming Lessons */}
+                    <div className="pt-6">
+                        <div className="flex items-center justify-between px-5 mb-3">
+                            <h3 className="text-[#111822] dark:text-white text-lg font-bold">Siguientes Pasos</h3>
+                            <button className="text-primary text-sm font-medium">Ver todo</button>
+                        </div>
+                        <div className="flex overflow-x-auto px-4 gap-4 no-scrollbar pb-4">
+                            {/* Lesson Card 1 */}
+                            <div onClick={() => navigate('/pre-class')} className="min-w-[280px] cursor-pointer bg-white dark:bg-[#192433] rounded-xl overflow-hidden border border-gray-100 dark:border-[#324867] shadow-md flex-shrink-0">
+                                <div className="h-32 w-full bg-cover bg-center relative" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCOeIMT97ujinJcyZ3akvH2HhnscKPpFZD3crUcQME93qdDs7orGWpAGTpXSbvpn9PwlAV-b_5A5mW0JE-_NZJDKRo9JhKXxuM6tb1IYgdLA2gTGLuGkpkCUfVR10yvFC_pOeGkV2pa3TqrlY1dtvkoq3SUU9u4P-g0wlKJUBAze4F_NgokyBIMADjSmuyfAF9KBhR40bSkj77MytaQIvU9hd-gJw5k_wJCrBHLdbBENUHNdCO4C0sq29r4gZ72qk47vgenvj7v9fo")'}}>
+                                    <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded text-xs text-white font-medium flex items-center gap-1">
+                                        <span className="material-symbols-outlined text-[12px]">schedule</span> 5 min
+                                    </div>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#192433] to-transparent opacity-80"></div>
+                                    <div className="absolute bottom-3 left-3 right-3 flex justify-between items-end">
+                                        <span className="bg-primary text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Micro-lección</span>
+                                    </div>
+                                </div>
+                                <div className="p-4">
+                                    <h4 className="text-[#111822] dark:text-white font-bold text-base mb-1 truncate">Lección 4: Past Perfect</h4>
+                                    <p className="text-gray-500 dark:text-[#92a9c9] text-sm mb-4 line-clamp-2">Aprende a describir acciones que ocurrieron antes de otra acción.</p>
+                                    <button className="flex items-center justify-center w-full gap-2 bg-primary/10 hover:bg-primary/20 text-primary font-semibold py-2 rounded-lg transition-colors">
+                                        <span className="material-symbols-outlined text-[20px]">play_circle</span>
+                                        Empezar
+                                    </button>
+                                </div>
+                            </div>
+                             {/* Tutor Class Card */}
+                            <div onClick={() => navigate('/virtual-class')} className="min-w-[280px] cursor-pointer bg-white dark:bg-[#192433] rounded-xl overflow-hidden border border-gray-100 dark:border-[#324867] shadow-md flex-shrink-0">
+                                <div className="h-32 w-full bg-cover bg-center relative" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuDn8gEvsS7IEwKJ3a2WhJ7_vHkihhMeqzU7id6HbuOelrYXhQeg2u3f6txYT7pkLyfOHIAJ9Sjv9o70sQfdc5nZDnnB2GyHTSEZBi4xsSEuEMG3Ftj0s-oZeUbsaeX4f-r0lpP7k37HOHuEw84H8XoBai-p--9iw1pPdjJtDQ-syLZBj9-MrmbI8DFjTyn6VMuJ5QFAhtiKrOdQ7qjXRKB9VW0Z-caYmBWE69a5DmcT_duO8h9KPYO23wVS19Usk5Ia2LKmqOtLARY")'}}>
+                                    <div className="absolute top-2 left-2 bg-red-500/90 backdrop-blur-sm px-2 py-0.5 rounded text-xs text-white font-medium flex items-center gap-1">
+                                        En vivo
+                                    </div>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#192433] to-transparent opacity-80"></div>
+                                    <div className="absolute bottom-3 left-3">
+                                        <span className="bg-indigo-500 text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Tutoría</span>
+                                    </div>
+                                </div>
+                                <div className="p-4">
+                                    <h4 className="text-[#111822] dark:text-white font-bold text-base mb-1 truncate">Práctica: Business Talk</h4>
+                                    <p className="text-gray-500 dark:text-[#92a9c9] text-sm mb-4">Hoy, 18:00 • con Sarah M.</p>
+                                    <button className="flex items-center justify-center w-full gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg transition-colors">
+                                        <span className="material-symbols-outlined text-[20px]">videocam</span>
+                                        Unirse
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {/* Promo */}
+                    <div className="px-4 py-4">
+                        <div className="bg-gradient-to-r from-primary to-indigo-600 rounded-xl p-5 flex items-center justify-between text-white shadow-lg">
+                            <div>
+                                <h4 className="font-bold text-lg">Club de Conversación</h4>
+                                <p className="text-indigo-100 text-sm mb-3">Mejora tu fluidez.</p>
+                                <button className="bg-white text-primary text-xs font-bold px-4 py-2 rounded-full hover:bg-gray-100 transition-colors">
+                                    Ver Horarios
+                                </button>
+                            </div>
+                            <div className="bg-white/10 p-3 rounded-full backdrop-blur-sm">
+                                <span className="material-symbols-outlined text-4xl">groups</span>
+                            </div>
+                        </div>
+                    </div>
+                    <BottomNav />
+                    <div className="h-20"></div>
+                </div>
+            );
+        };
+
+        // Screen 3: Pre-Class Module
+        const PreClassScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-full min-h-screen w-full flex-col max-w-md mx-auto shadow-xl bg-background-light dark:bg-background-dark">
+                    <div className="flex items-center p-4 pb-2 justify-between sticky top-0 z-10 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-sm">
+                        <div onClick={() => navigate(-1)} className="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer transition-colors">
+                            <span className="material-symbols-outlined text-slate-900 dark:text-white">arrow_back</span>
+                        </div>
+                        <h2 className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-10">Módulo Pre-Clase</h2>
+                    </div>
+                    <div className="flex-1 flex flex-col p-4 gap-6">
+                        <div className="flex flex-col items-center justify-center py-6">
+                            <div className="relative">
+                                <div className="size-24 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center mb-4 shadow-inner ring-4 ring-background-light dark:ring-background-dark">
+                                    <span className="material-symbols-outlined text-4xl text-slate-400 dark:text-slate-500">lock</span>
+                                </div>
+                                <div className="absolute -right-1 -bottom-1 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full border-2 border-background-light dark:border-background-dark">
+                                    Locked
+                                </div>
+                            </div>
+                            <h2 className="text-slate-900 dark:text-white tracking-tight text-2xl font-bold leading-tight text-center">Reserva Bloqueada</h2>
+                            <p className="text-slate-500 dark:text-slate-400 text-sm font-normal leading-normal pt-2 px-4 text-center max-w-xs">
+                                Completa la micro-lección para desbloquear tu sesión con un tutor.
+                            </p>
+                        </div>
+                        <div className="w-full">
+                            <div className="flex justify-between items-end mb-2">
+                                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tu Progreso</span>
+                                <span className="text-sm font-bold text-primary">0/3 Pasos</span>
+                            </div>
+                            <div className="h-2 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div className="h-full bg-primary w-[10%] rounded-full"></div>
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-3">
+                            <h3 className="text-base font-semibold text-slate-900 dark:text-white">Lección Actual</h3>
+                            <div className="bg-white dark:bg-[#192433] rounded-xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden">
+                                <div className="relative h-40 w-full bg-cover bg-center" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuCnr_ePRxpuVta06LT-dkn3SVORAyXj_TKCkJiIDUEBNbZ3iemtjyzBeBRbeUbjEVZ5r8PId6ONtjqv2o_14Pw0M1YFCEvLHZT-Z1AKDCiX2JWKQ9lO_BQo1OXt07U-ot5o5-FrJjpbC_t4rxm38P003sR9qipDhdtq5QwzNjvAZWmN4wY2EA8WHhxWDjdgp28wnVOc4wupGehJKDVvlPEVxMGGdMQUObHq8gMeC_zkXAt6Um2tuUKpKrUdmxxdEwU--a9kbZj4sRo')"}}>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                                    <div className="absolute bottom-3 left-3 right-3 flex justify-between items-end">
+                                        <span className="bg-primary text-white text-xs font-bold px-2 py-1 rounded">Unit 4</span>
+                                        <div className="flex items-center gap-1 text-white/90 bg-black/30 backdrop-blur-md px-2 py-1 rounded text-xs font-medium">
+                                            <span className="material-symbols-outlined text-sm">schedule</span>
+                                            5 min
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="p-4">
+                                    <div className="flex justify-between items-start gap-4 mb-2">
+                                        <div>
+                                            <h4 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">Conceptos Básicos de Conversación</h4>
+                                            <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Domina el vocabulario esencial antes de reunirte con tu tutor.</p>
+                                        </div>
+                                    </div>
+                                    <div className="mt-4 space-y-2">
+                                        <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
+                                            <div className="size-5 rounded-full border-2 border-primary flex items-center justify-center bg-primary text-white">
+                                                <span className="material-symbols-outlined text-[10px]">check</span>
+                                            </div>
+                                            <span className="line-through decoration-slate-400 opacity-60">Introducción (1 min)</span>
+                                        </div>
+                                        <div className="flex items-center gap-3 text-sm text-slate-800 dark:text-white font-medium">
+                                            <div className="size-5 rounded-full border-2 border-primary flex items-center justify-center">
+                                                <div className="size-2 rounded-full bg-primary animate-pulse"></div>
+                                            </div>
+                                            <span>Vocabulario Clave (2 min)</span>
+                                        </div>
+                                        <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-500">
+                                            <div className="size-5 rounded-full border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center"></div>
+                                            <span>Quiz Rápido (2 min)</span>
+                                        </div>
+                                    </div>
+                                    <div className="mt-6">
+                                        <button onClick={() => navigate('/content-reader')} className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold py-3 px-4 rounded-lg transition-all shadow-lg shadow-primary/20">
+                                            <span className="material-symbols-outlined text-xl">play_circle</span>
+                                            <span>Continuar Lección</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="mt-auto pt-6 pb-2">
+                            <div className="relative p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/30">
+                                <div className="flex items-center justify-between opacity-50">
+                                    <div className="flex flex-col">
+                                        <span className="text-sm font-bold text-slate-900 dark:text-white">Reservar Tutoría</span>
+                                        <span className="text-xs text-slate-500 dark:text-slate-400">Disponible al finalizar</span>
+                                    </div>
+                                    <button className="flex items-center justify-center size-10 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed" disabled>
+                                        <span className="material-symbols-outlined">calendar_month</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <p className="text-center text-xs text-slate-400 dark:text-slate-600 mt-3">
+                                Estás a 4 minutos de desbloquear tu tutoría en vivo.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Screen 4: Import Content
+        const ImportContentScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden max-w-md mx-auto border-x border-slate-200 dark:border-slate-800 bg-background-light dark:bg-background-dark shadow-2xl">
+                    <div className="sticky top-0 z-50 flex items-center bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md p-4 pb-2 justify-between border-b border-slate-200/50 dark:border-slate-800/50">
+                        <div onClick={() => navigate(-1)} className="text-slate-900 dark:text-white flex size-12 shrink-0 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                            <span className="material-symbols-outlined text-[24px]">arrow_back</span>
+                        </div>
+                        <h2 className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-12">Import Content</h2>
+                    </div>
+                    <div className="flex-1 flex flex-col">
+                        <div className="px-4 pt-6 pb-2">
+                            <h2 className="text-slate-900 dark:text-white tracking-tight text-[28px] font-bold leading-tight text-left">
+                                Turn any text into a lesson
+                            </h2>
+                            <p className="text-slate-500 dark:text-slate-400 text-sm mt-2 font-light">
+                                Upload a PDF or paste a link to generate glossaries and interactive exercises instantly.
+                            </p>
+                        </div>
+                        <div className="px-4 py-4">
+                            <div className="flex h-12 w-full items-center justify-center rounded-xl bg-slate-200 dark:bg-[#192433] p-1">
+                                <label className="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-lg px-2 bg-white dark:bg-background-dark shadow-sm text-primary font-semibold leading-normal transition-all duration-200">
+                                    <span className="material-symbols-outlined text-[18px] mr-2">upload_file</span>
+                                    <span className="truncate">Upload PDF</span>
+                                    <input defaultChecked className="invisible w-0 h-0" name="import-type" type="radio" value="Upload PDF"/>
+                                </label>
+                                <label className="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-lg px-2 text-slate-500 dark:text-[#92a9c9] hover:text-slate-700 dark:hover:text-white font-medium leading-normal transition-all duration-200">
+                                    <span className="material-symbols-outlined text-[18px] mr-2">link</span>
+                                    <span className="truncate">Web Article</span>
+                                    <input className="invisible w-0 h-0" name="import-type" type="radio" value="Web Article"/>
+                                </label>
+                            </div>
+                        </div>
+                        <div className="px-4 pb-2">
+                            <div className="flex flex-col items-center gap-6 rounded-xl border-2 border-dashed border-slate-300 dark:border-[#324867] bg-slate-50 dark:bg-[#192433]/30 px-6 py-10 hover:border-primary/50 hover:bg-slate-100 dark:hover:bg-[#192433]/50 transition-all cursor-pointer group">
+                                <div className="flex max-w-[480px] flex-col items-center gap-3">
+                                    <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                                        <span className="material-symbols-outlined text-[28px]">cloud_upload</span>
+                                    </div>
+                                    <div className="text-center">
+                                        <p className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">Upload PDF</p>
+                                        <p className="text-slate-500 dark:text-[#92a9c9] text-sm font-normal leading-normal mt-1">Max 20MB • PDF, DOCX, TXT</p>
+                                    </div>
+                                </div>
+                                <button className="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-6 bg-slate-200 dark:bg-[#233348] text-slate-900 dark:text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-slate-300 dark:hover:bg-[#324867] transition-colors">
+                                    <span className="truncate">Browse Files</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div className="flex items-center justify-center py-2 px-4">
+                            <div className="h-px bg-slate-200 dark:bg-slate-800 flex-1"></div>
+                            <span className="px-3 text-xs font-medium text-slate-400 uppercase tracking-widest">OR</span>
+                            <div className="h-px bg-slate-200 dark:bg-slate-800 flex-1"></div>
+                        </div>
+                        <div className="px-4 py-2">
+                            <label className="flex flex-col flex-1">
+                                <p className="text-slate-900 dark:text-white text-base font-medium leading-normal pb-2">Quick Import from Link</p>
+                                <div className="flex w-full flex-1 items-stretch rounded-xl shadow-sm">
+                                    <input className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-l-xl text-slate-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-[#324867] bg-white dark:bg-[#192433] focus:border-primary h-14 placeholder:text-slate-400 dark:placeholder:text-[#92a9c9] p-[15px] pr-2 text-base font-normal leading-normal transition-all" placeholder="Paste article URL here..." />
+                                    <button className="flex items-center justify-center px-4 rounded-r-xl border border-l-0 border-slate-300 dark:border-[#324867] bg-slate-100 dark:bg-[#233348] hover:bg-slate-200 dark:hover:bg-[#324867] text-slate-600 dark:text-white transition-colors cursor-pointer">
+                                        <span className="material-symbols-outlined">content_paste</span>
+                                    </button>
+                                </div>
+                            </label>
+                        </div>
+                        <div className="px-4 pt-4 pb-8">
+                            <button onClick={() => navigate('/content-reader')} className="w-full h-12 bg-primary hover:bg-blue-600 text-white font-bold rounded-xl shadow-lg shadow-primary/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                                <span className="material-symbols-outlined">auto_awesome</span>
+                                Import & Analyze
+                            </button>
+                        </div>
+                        <div className="bg-slate-50 dark:bg-[#0d121a] flex-1 rounded-t-3xl border-t border-slate-200 dark:border-slate-800 p-4 pb-8">
+                            <div className="flex items-center justify-between mb-4 mt-2">
+                                <h3 className="text-slate-900 dark:text-white text-lg font-bold">Recent Imports</h3>
+                                <button className="text-primary text-sm font-medium hover:underline">View All</button>
+                            </div>
+                            <div className="mb-4 rounded-xl bg-white dark:bg-[#192433] border border-slate-200 dark:border-[#324867] p-4 shadow-sm relative overflow-hidden group">
+                                <div className="absolute top-0 left-0 h-1 bg-primary w-2/3 animate-pulse"></div>
+                                <div className="flex items-start gap-3">
+                                    <div className="h-10 w-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                                        <span className="material-symbols-outlined animate-spin text-[20px]">autorenew</span>
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex justify-between items-start mb-1">
+                                            <h4 className="text-slate-900 dark:text-white font-bold text-sm truncate pr-2">The Future of AI Learning</h4>
+                                            <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">Processing</span>
+                                        </div>
+                                        <p className="text-slate-500 dark:text-slate-400 text-xs mb-3">NY Times • Web Article</p>
+                                        <div className="flex items-center justify-between gap-1 text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                                            <div className="flex items-center gap-1 text-primary">
+                                                <span className="material-symbols-outlined text-[12px]">check_circle</span>
+                                                <span>Scanning</span>
+                                            </div>
+                                            <div className="h-px w-full bg-slate-200 dark:bg-slate-700 mx-1"></div>
+                                            <div className="flex items-center gap-1 text-slate-700 dark:text-white">
+                                                <span className="size-1.5 rounded-full bg-primary animate-pulse"></span>
+                                                <span>Glossary</span>
+                                            </div>
+                                            <div className="h-px w-full bg-slate-200 dark:bg-slate-700 mx-1"></div>
+                                            <div className="flex items-center gap-1">
+                                                <span className="size-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                                                <span>Quiz</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <BottomNav />
+                </div>
+            );
+        };
+
+        // Screen 5: Content Reader
+        const ContentReaderScreen = () => {
+            const navigate = useNavigate();
+            const [showSheet, setShowSheet] = useState(false);
+
+            return (
+                <div className="bg-background-light dark:bg-background-dark font-display h-screen flex flex-col overflow-hidden">
+                    <header className="flex-none bg-background-light dark:bg-background-dark z-20 border-b border-gray-200 dark:border-gray-800">
+                        <div className="flex items-center p-4 pb-2 justify-between">
+                            <button onClick={() => navigate(-1)} className="text-gray-900 dark:text-white flex size-10 shrink-0 items-center justify-center rounded-full active:bg-gray-200 dark:active:bg-gray-800 transition-colors">
+                                <span className="material-symbols-outlined text-[24px]">arrow_back_ios_new</span>
+                            </button>
+                            <div className="flex flex-col items-center flex-1 px-4">
+                                <h2 className="text-gray-900 dark:text-white text-base font-bold leading-tight tracking-[-0.015em] text-center line-clamp-1">
+                                    The History of the Internet
+                                </h2>
+                                <span className="text-xs text-gray-500 dark:text-gray-400">Chapter 1 • 5 min read</span>
+                            </div>
+                            <div className="flex w-10 items-center justify-end">
+                                <button className="flex size-10 cursor-pointer items-center justify-center rounded-full active:bg-gray-200 dark:active:bg-gray-800 text-gray-900 dark:text-white transition-colors">
+                                    <span className="material-symbols-outlined text-[24px]">text_fields</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div className="px-0 w-full">
+                            <div className="h-1 bg-gray-200 dark:bg-[#324867] w-full">
+                                <div className="h-1 bg-primary transition-all duration-300 ease-out" style={{width: '35%'}}></div>
+                            </div>
+                        </div>
+                    </header>
+                    <main className="flex-1 overflow-y-auto relative z-10 scroll-smooth">
+                        <div className="max-w-2xl mx-auto px-6 py-8 pb-32">
+                            <div className="w-full h-48 rounded-xl bg-cover bg-center mb-6 shadow-lg relative overflow-hidden group" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuBIYvY2ACbyL50p1D24AFJPHLQUTdKVxFcooFlwRBQDyS_dvyME0X1Pv33EdCS3kzHMOZMo8NZYTyts1gYEUUy0w-Hctl0XfGWxgJ1R0RgV8KqgiJehSEH4khEUiBr1_H5uE493hI4x8suZrZ26RcA-mnA997aGeLhKZ5FXU-qmO9bf3EJx_dbUYEwYXsTOB9scXAPlQEgYkTaOsqKP-zLAvcBSTOsdrEuaTtE9AskK-DPgLlp2BZsYndoGFthcNMcLg1FSqU8nCyo')"}}>
+                                <div className="absolute inset-0 bg-gradient-to-t from-background-dark/80 to-transparent"></div>
+                            </div>
+                            <h1 className="text-gray-900 dark:text-white text-[28px] font-bold leading-tight mb-6">Internet</h1>
+                            <div className="text-gray-700 dark:text-[#d1d5db] text-lg font-normal leading-relaxed space-y-6">
+                                <p>
+                                    <span className="tappable-word active-word" onClick={() => setShowSheet(true)}>The</span> <span className="tappable-word active-word" onClick={() => setShowSheet(true)}>Internet</span> is the global system of <span className="tappable-word" onClick={() => setShowSheet(true)}>interconnected</span> computer networks that uses the <span className="tappable-word" onClick={() => setShowSheet(true)}>Internet</span> <span className="tappable-word" onClick={() => setShowSheet(true)}>protocol</span> <span className="tappable-word" onClick={() => setShowSheet(true)}>suite</span> (TCP/IP) to communicate between <span className="tappable-word" onClick={() => setShowSheet(true)}>networks</span> and devices.
+                                </p>
+                                <p>It is a network of networks that consists of private, public, academic, business, and government networks...</p>
+                                <p>The origins of the Internet date back to research commissioned by the federal government...</p>
+                            </div>
+                        </div>
+                    </main>
+                    <div className="absolute bottom-0 left-0 w-full z-30 pointer-events-none">
+                         <div className="pointer-events-auto absolute bottom-[280px] right-6 z-40">
+                             <button onClick={() => setShowSheet(!showSheet)} className="bg-surface-dark border border-gray-700 shadow-xl rounded-full p-4 flex items-center justify-center text-primary hover:bg-gray-800 transition-colors">
+                                 <span className="material-symbols-outlined text-[28px]">book_2</span>
+                             </button>
+                         </div>
+                        <div className={`pointer-events-auto bg-white dark:bg-surface-dark rounded-t-2xl shadow-[0_-4px_20px_rgba(0,0,0,0.4)] border-t border-gray-200 dark:border-gray-700 transition-transform duration-300 ease-in-out transform ${showSheet ? 'translate-y-0' : 'translate-y-[100%]'}`}>
+                            <div className="flex justify-center pt-3 pb-1 w-full" onClick={() => setShowSheet(false)}>
+                                <div className="h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600"></div>
+                            </div>
+                            <div className="p-6 pt-2 pb-8 flex flex-col gap-4">
+                                <div className="flex items-start justify-between">
+                                    <div>
+                                        <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">Internet</h3>
+                                        <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
+                                            <span className="font-mono text-sm">/ˈɪn.tə.net/</span>
+                                            <span className="text-xs bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-gray-600 dark:text-gray-300">noun</span>
+                                        </div>
+                                    </div>
+                                    <button className="flex items-center justify-center size-12 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors">
+                                        <span className="material-symbols-outlined text-[28px]">volume_up</span>
+                                    </button>
+                                </div>
+                                <div className="h-px w-full bg-gray-200 dark:bg-gray-700"></div>
+                                <div className="space-y-3">
+                                    <div>
+                                        <p className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-1">Traducción</p>
+                                        <p className="text-xl text-gray-800 dark:text-gray-200">Internet, la red</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-1">Contexto</p>
+                                        <p className="text-base text-gray-600 dark:text-gray-400 leading-snug">
+                                            "The <span className="text-primary font-medium">Internet</span> is the global system of interconnected computer networks..."
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="pt-2">
+                                    <button onClick={() => setShowSheet(false)} className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-blue-600 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-lg hover:shadow-primary/25 active:scale-[0.98]">
+                                        <span className="material-symbols-outlined">bookmark_add</span>
+                                        <span>Guardar en Glosario</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Screen 6: Tutor Marketplace
+        const TutorsScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen flex flex-col font-display overflow-hidden">
+                    <div className="sticky top-0 z-10 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 shadow-sm">
+                        <div className="flex items-center px-4 py-3 justify-between">
+                            <button onClick={() => navigate(-1)} className="text-slate-900 dark:text-white flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                                <span className="material-symbols-outlined">arrow_back</span>
+                            </button>
+                            <h2 className="text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-10">Encuentra tu Tutor</h2>
+                            <div className="absolute right-4 top-3">
+                                <button className="flex items-center justify-center size-10 rounded-full bg-surface-light dark:bg-surface-dark shadow-sm border border-gray-100 dark:border-gray-700 text-primary hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                    <span className="material-symbols-outlined">filter_list</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div className="px-4 pb-3">
+                            <label className="flex flex-col w-full">
+                                <div className="flex w-full items-center rounded-xl bg-white dark:bg-surface-dark border border-gray-200 dark:border-transparent overflow-hidden shadow-sm h-12 focus-within:ring-2 focus-within:ring-primary/50 transition-all">
+                                    <div className="flex items-center justify-center pl-4 text-gray-400 dark:text-gray-400">
+                                        <span className="material-symbols-outlined">search</span>
+                                    </div>
+                                    <input className="w-full bg-transparent border-none focus:ring-0 text-base placeholder-gray-400 text-slate-900 dark:text-white h-full px-3" placeholder="Buscar por nombre, especialidad..."/>
+                                </div>
+                            </label>
+                        </div>
+                        <div className="flex gap-2 px-4 pb-4 overflow-x-auto hide-scrollbar snap-x">
+                            <button className="snap-start shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-sm font-medium transition-colors shadow-sm">
+                                <span className="material-symbols-outlined text-[18px]">tune</span>
+                                <span>Filtros</span>
+                            </button>
+                            <button className="snap-start shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 text-slate-700 dark:text-gray-300 text-sm font-medium whitespace-nowrap hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"><span>🇬🇧 Británico</span></button>
+                            <button className="snap-start shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 text-slate-700 dark:text-gray-300 text-sm font-medium whitespace-nowrap hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"><span>💻 Programación</span></button>
+                        </div>
+                    </div>
+                    <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-24">
+                        <div className="flex justify-between items-end mb-1">
+                            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Recomendados para ti</h3>
+                            <button className="text-sm text-primary font-medium hover:text-primary/80">Ver todos</button>
+                        </div>
+                        {/* Tutor Cards - Simplified for brevity but functional */}
+                        <div className="group relative bg-white dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 hover:border-primary/50 transition-all">
+                            <div className="flex gap-4">
+                                <div className="relative shrink-0">
+                                    <div className="h-16 w-16 rounded-full bg-gray-200 bg-cover bg-center border-2 border-white dark:border-gray-600 shadow-sm" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuBiOLTDtKnt9smSMN3cS5EdAkrfrTY5iX8WjO9GlsqLMdv_IEb_fjyLlbJtCrvcgdqeVqt4NwfVRHzy-Y9rb1jyJVBTNVBhPVaoG09O53TOilWo_vljHg1lCigJ_t7DnuZbvGyUtAteQSc7RcelZpK7bdNoJC9oulM1-5oaa8l-86C5-Es8o15Y_EBm3sBpHTbYoUgR70JtZwQfmnYU-31-sgwXwMZr44YpFeI3IFGd8o5FfM4DHsvlCT975OT_ePmDGdHrw1i6X4o')"}}></div>
+                                    <div className="absolute bottom-0 right-0 h-4 w-4 rounded-full bg-green-500 border-2 border-white dark:border-surface-dark"></div>
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <h4 className="text-base font-bold text-slate-900 dark:text-white truncate">Sarah Jenkins</h4>
+                                            <div className="flex items-center gap-1 text-amber-400 text-sm mt-0.5"><span className="material-symbols-outlined text-[18px] fill-current">star</span><span className="font-bold text-slate-800 dark:text-gray-200">4.9</span></div>
+                                        </div>
+                                        <p className="text-lg font-bold text-primary">$25<span className="text-xs font-normal text-gray-400">/h</span></p>
+                                    </div>
+                                    <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 line-clamp-1 leading-snug">Abogada certificada, especialista en contratos.</p>
+                                </div>
+                            </div>
+                            <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                                <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 font-medium"><span className="material-symbols-outlined text-[16px]">schedule</span><span>Disp: Hoy 4:00 PM</span></div>
+                                <button className="bg-primary hover:bg-blue-600 text-white text-sm font-bold px-5 py-2 rounded-lg transition-colors">Reservar</button>
+                            </div>
+                        </div>
+                         {/* More cards would go here */}
+                    </div>
+                    <BottomNav />
+                </div>
+            );
+        };
+
+        // Screen 7: Smart Review
+        const SmartReviewScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-full min-h-screen w-full flex-col max-w-md mx-auto shadow-2xl overflow-hidden bg-background-light dark:bg-background-dark">
+                    <header className="flex items-center justify-between p-4 pb-2 bg-background-light dark:bg-background-dark z-10">
+                        <button onClick={() => navigate(-1)} className="text-slate-900 dark:text-white flex size-10 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-surface-lighter transition-colors">
+                            <span className="material-symbols-outlined text-2xl">close</span>
+                        </button>
+                        <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Smart Review</h2>
+                        <button className="text-slate-900 dark:text-white flex size-10 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-surface-lighter transition-colors">
+                            <span className="material-symbols-outlined text-2xl">more_horiz</span>
+                        </button>
+                    </header>
+                    <div className="px-4 pb-4 bg-background-light dark:bg-background-dark">
+                        <div className="flex justify-between items-end mb-2">
+                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Card 3 of 10</p>
+                            <p className="text-xs font-bold text-primary">30%</p>
+                        </div>
+                        <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-surface-lighter overflow-hidden">
+                            <div className="h-full rounded-full bg-primary transition-all duration-500 ease-out" style={{width: '30%'}}></div>
+                        </div>
+                    </div>
+                    <main className="flex-1 overflow-y-auto px-4 pb-24 scrollbar-hide">
+                         <div className="flex gap-2 flex-wrap mb-6">
+                            <div className="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-full bg-slate-200 dark:bg-surface-lighter pl-3 pr-4 border border-transparent dark:border-slate-700/50">
+                                <span className="material-symbols-outlined text-orange-500 text-[18px]">local_fire_department</span>
+                                <p className="text-xs font-medium text-slate-900 dark:text-white">Streak: 5 Days</p>
+                            </div>
+                        </div>
+                        <div className="w-full flex flex-col rounded-2xl bg-white dark:bg-surface-dark shadow-lg dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] border border-slate-200 dark:border-slate-700/30 overflow-hidden mb-6">
+                            <div className="relative w-full aspect-video bg-slate-800">
+                                <div className="absolute inset-0 bg-cover bg-center opacity-80" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCJOkQeyTRNt4IH0ip3Gejj8hrVZRhelpO61q2ij8bkSs3S2zV6grKsnbmWttEIpVoPNhV3H-JaySHZA4UHaQzPkX8JZSgTiHhrqrHWK0nYTA4mMuNUYAZEIA7LN10ARXf8QXrlo0w6mbaWxsJBA6KW5O77Q1rhSNfNz863CSJV1rWrf3etggRjwzgD0_ClzAFj8UbdGbayMrN6CC535CndZe0XzxhylwvZCQS2KFPPm6S-EiMTRIUiIYimIIstXg21dPEQND5EX7U")'}}></div>
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                                <button className="absolute bottom-3 right-3 size-10 flex items-center justify-center rounded-full bg-primary/90 text-white backdrop-blur-sm shadow-lg hover:scale-105 active:scale-95 transition-transform">
+                                    <span className="material-symbols-outlined">volume_up</span>
+                                </button>
+                            </div>
+                            <div className="p-5 flex flex-col gap-4">
+                                <h3 className="text-xl font-medium leading-snug text-slate-800 dark:text-white">
+                                    I <span className="text-red-500 dark:text-red-400 font-bold decoration-wavy underline decoration-2 underline-offset-4">have went</span> to the store yesterday.
+                                </h3>
+                                <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">Select the correct form to fix the sentence.</p>
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-3">
+                            {['I went', 'I have gone', 'I go'].map((opt, i) => (
+                                <label key={i} className="group relative flex cursor-pointer items-center justify-between rounded-xl border-2 border-slate-200 dark:border-surface-lighter bg-white dark:bg-surface-dark p-4 transition-all hover:border-primary/50 dark:hover:border-primary/50 has-[:checked]:border-primary dark:has-[:checked]:border-primary has-[:checked]:bg-primary/5 dark:has-[:checked]:bg-primary/10">
+                                    <div className="flex items-center gap-3">
+                                        <div className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-slate-300 dark:border-slate-600 group-has-[:checked]:border-primary group-has-[:checked]:bg-primary">
+                                            <div className="h-2 w-2 rounded-full bg-white opacity-0 group-has-[:checked]:opacity-100"></div>
+                                        </div>
+                                        <span className="text-base font-medium text-slate-700 dark:text-slate-200">{opt}</span>
+                                    </div>
+                                    <input className="sr-only" name="grammar-fix" type="radio"/>
+                                </label>
+                            ))}
+                        </div>
+                    </main>
+                    <div className="absolute bottom-0 left-0 w-full p-4 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
+                        <button className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-4 text-white shadow-lg shadow-primary/25 hover:bg-primary/90 active:scale-[0.98] transition-all font-bold text-lg tracking-wide">
+                            <span>Check Answer</span>
+                            <span className="material-symbols-outlined text-xl">arrow_forward</span>
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // Screen 8: Profile
+        const ProfileScreen = () => {
+             const navigate = useNavigate();
+             return (
+                <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display antialiased selection:bg-primary selection:text-white pb-24 min-h-screen">
+                    <header className="sticky top-0 z-50 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md border-b border-gray-200 dark:border-slate-800">
+                        <div className="flex items-center justify-between p-4 pb-3">
+                            <h2 className="text-lg font-bold leading-tight tracking-tight flex-1 text-center pl-12 pr-12">Mi Perfil</h2>
+                            <button className="text-primary hover:text-blue-400 text-sm font-medium transition-colors">Ayuda</button>
+                        </div>
+                    </header>
+                    <section className="relative flex flex-col w-full">
+                        <div className="p-4">
+                            <div className="flex flex-col items-center gap-6">
+                                <div className="relative">
+                                    <div className="w-32 h-32 rounded-full p-1 bg-gradient-to-tr from-primary to-purple-500">
+                                        <div className="w-full h-full rounded-full bg-cover bg-center border-4 border-background-dark" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuCtkWiIbmHqmLbXOQH11peUcHd6i2RmZC498VJcnxxg255z_ArcHSkBCwprxE2oHcwdpN46Rkr36jYfwlQusI0Fim0dJYnyhMDVZpJO70OK0dF2VkDCpy-hw-LCrmDQTJK0t-SU0yawsOR56hwHoMmdUhBVqAr8v_yUCg3UY7fDsXCAJb19AoMkEesGZCaDG_qgayot-QOt9trbUT0ouuxHpr78cC7pw9Kecspt_x91BIzmV-DjChayVPWwyX31qRbQ53SfUZOQxfo')"}}></div>
+                                    </div>
+                                    <div className="absolute bottom-0 right-0 bg-surface-dark border border-slate-700 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                                        <span className="material-symbols-outlined text-[14px] text-yellow-400">stars</span> B2
+                                    </div>
+                                </div>
+                                <div className="flex flex-col items-center text-center gap-1">
+                                    <h1 className="text-2xl font-bold leading-tight">Hola, Andrea</h1>
+                                    <p className="text-text-secondary font-normal">Estudiante desde 2023</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <div className="h-4"></div>
+                    <section className="px-4 space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-800 bg-surface-dark p-5 shadow-lg relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-24 h-24 bg-primary/20 blur-2xl rounded-full group-hover:bg-primary/30 transition-all"></div>
+                            <div className="flex items-center gap-4 z-10">
+                                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <span className="material-symbols-outlined">account_balance_wallet</span>
+                                </div>
+                                <div className="flex flex-col">
+                                    <p className="text-white text-lg font-bold leading-tight">12 Créditos</p>
+                                    <p className="text-text-secondary text-sm font-normal">Disponibles para tutorías</p>
+                                </div>
+                            </div>
+                            <button className="z-10 flex cursor-pointer items-center justify-center overflow-hidden rounded-lg h-9 px-4 bg-primary hover:bg-blue-600 text-white text-sm font-bold shadow-md shadow-blue-900/20 transition-all active:scale-95 w-full sm:w-auto">
+                                <span className="mr-2 material-symbols-outlined text-[18px]">add</span> Recargar
+                            </button>
+                        </div>
+                        <div className="flex flex-col rounded-xl bg-surface-dark p-0 shadow-lg border border-slate-800 overflow-hidden">
+                            <div className="p-5 flex justify-between items-start">
+                                <div className="flex flex-col gap-1 z-10">
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <span className="bg-gradient-to-r from-purple-500 to-primary text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Activo</span>
+                                    </div>
+                                    <p className="text-white text-xl font-bold leading-tight">Plan Híbrido Pro</p>
+                                </div>
+                                <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center border border-slate-600">
+                                    <span className="material-symbols-outlined text-white">diamond</span>
+                                </div>
+                            </div>
+                             <div className="bg-slate-900/50 p-3 px-5 border-t border-slate-800 flex justify-between items-center">
+                                <span className="text-xs text-text-secondary">Facturación mensual</span>
+                                <button className="text-primary text-sm font-bold hover:text-white transition-colors">Gestionar</button>
+                            </div>
+                        </div>
+                    </section>
+                    <div className="h-6"></div>
+                    <section className="px-4">
+                        <h3 className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight pb-3 pt-2">Configuración</h3>
+                        <div className="flex flex-col rounded-xl bg-surface-dark border border-slate-800 overflow-hidden divide-y divide-slate-800">
+                            <button className="flex items-center justify-between p-4 hover:bg-slate-800/50 transition-colors w-full text-left group">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-primary"><span className="material-symbols-outlined text-[20px]">tune</span></div>
+                                    <span className="text-base font-medium text-white">Preferencias de Estudio</span>
+                                </div>
+                                <span className="material-symbols-outlined text-slate-500 text-[20px]">chevron_right</span>
+                            </button>
+                             <button className="flex items-center justify-between p-4 hover:bg-slate-800/50 transition-colors w-full text-left group">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-400"><span className="material-symbols-outlined text-[20px]">notifications</span></div>
+                                    <span className="text-base font-medium text-white">Notificaciones</span>
+                                </div>
+                                <span className="material-symbols-outlined text-slate-500 text-[20px]">chevron_right</span>
+                            </button>
+                        </div>
+                         <button onClick={() => navigate('/')} className="mt-6 w-full py-3 text-red-400 font-medium text-sm hover:text-red-300 transition-colors">Cerrar Sesión</button>
+                    </section>
+                    <BottomNav />
+                </div>
+             );
+        };
+
+        // Screen 9: Virtual Class
+        const VirtualClassScreen = () => {
+             const navigate = useNavigate();
+             return (
+                <div className="relative flex h-screen w-full flex-col bg-[#111822] dark overflow-hidden">
+                    <div className="flex items-center bg-[#111822] px-4 py-3 justify-between z-10 border-b border-white/5">
+                        <button onClick={() => navigate(-1)} className="text-white flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-white/10 transition-colors">
+                            <span className="material-symbols-outlined text-[24px]">arrow_back</span>
+                        </button>
+                        <div className="flex flex-col items-center">
+                            <h2 className="text-white text-base font-bold leading-tight tracking-[-0.015em]">Unit 4: Past Tense</h2>
+                            <div className="flex items-center gap-1 mt-0.5">
+                                <span className="size-2 rounded-full bg-green-500 animate-pulse"></span>
+                                <span className="text-[#92a9c9] text-xs font-medium">Live Class • 14:32</span>
+                            </div>
+                        </div>
+                        <button className="flex size-10 items-center justify-center rounded-full hover:bg-white/10 transition-colors">
+                            <span className="material-symbols-outlined text-[24px] text-white">settings</span>
+                        </button>
+                    </div>
+                    <div className="flex-1 flex flex-col p-4 gap-4 overflow-y-auto">
+                        <div className="relative w-full shrink-0 aspect-video md:aspect-[21/9] rounded-xl overflow-hidden bg-[#233348] shadow-lg border border-white/5 group">
+                            <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.6) 100%), url("https://lh3.googleusercontent.com/aida-public/AB6AXuAv_C9AZxTgm0V7MN95RdGMHbOJT2CKre9U69i6lTyUAi3lSorjaq3puqRC9rXLpCuF6na-YQ5xqhbMXJVgymPIzh2kWzq3CsfF5_GEK31Lw-jJVvdzk881MZRqz5fD0y-TpQrVkq-dG6kSnnYN7fa00Ivz84-eMGvc7YRZzHdYlSo3w-E-CWyZohFak3MCHM3YC1_-2JY3RMMEYht_MrBuU2NZf-rmrX84sKuMTT2x1ek7If5oXF5JFD_t_8aFaZoHxG6K2IEnWXg")'}}></div>
+                            <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full flex items-center gap-2">
+                                <span className="material-symbols-outlined text-sm text-primary">school</span>
+                                <span className="text-xs font-bold text-white">Ms. Sarah Jenkins</span>
+                            </div>
+                            <div className="absolute top-3 right-3 flex items-center gap-1 bg-black/40 backdrop-blur-sm p-1.5 rounded-lg">
+                                <span className="material-symbols-outlined text-green-400 text-sm">signal_cellular_alt</span>
+                            </div>
+                            <div className="absolute bottom-3 right-3 w-24 h-32 md:w-32 md:h-44 bg-gray-800 rounded-lg overflow-hidden border-2 border-white/10 shadow-2xl">
+                                <div className="w-full h-full bg-cover bg-center" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuBkRUvx-1hAsYHc8C0BEywwchWVSpC9TLsz3xi7YrPWdVomD54F4sFVajTUFz3hbhLEIrfwJNuaDkzbJvrt1zM56bYZC2o4IWKJEasrdcEtYigsWXxH8gQROSamsE_glu3-cjxe86Ko9fuIai65mY6DLn4C2bssclsREjdQf-ORJxxutDq09QJm4eHLpldDM66nFZlCZg_o4QsG5zpwRDLV0IMLzfOu2gofDIb1ATQ-ylPbF3s4btBRKJqiNECubLikueT4vMSG6OQ")'}}></div>
+                            </div>
+                        </div>
+                        <div className="relative flex-1 min-h-[300px] w-full bg-[#1E293B] rounded-xl border border-white/10 shadow-inner flex flex-col overflow-hidden">
+                             <div className="flex justify-between items-center px-4 py-2 bg-[#233348]/50 border-b border-white/5">
+                                <div className="flex items-center gap-2">
+                                    <span className="material-symbols-outlined text-primary text-xl">edit_note</span>
+                                    <span className="text-sm font-semibold text-gray-200">Whiteboard Active</span>
+                                </div>
+                            </div>
+                            <div className="flex-1 w-full bg-cover bg-center relative" style={{backgroundImage: "radial-gradient(#334155 1px, transparent 1px)", backgroundSize: "20px 20px"}}>
+                                <div className="absolute top-10 left-8">
+                                    <p className="text-white text-2xl font-display font-medium tracking-wide">Yesterday, I <span className="text-primary border-b-2 border-primary pb-1">walked</span> to the park.</p>
+                                    <svg className="absolute -bottom-6 left-28 w-24 h-8 text-yellow-400 opacity-80" viewBox="0 0 100 20"><path d="M0,10 Q50,20 100,10" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="3"></path></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="bg-[#111822] border-t border-white/5 px-6 py-4 pb-8 safe-area-pb">
+                        <div className="flex justify-between items-center max-w-md mx-auto">
+                            <button className="flex flex-col items-center gap-1 group"><div className="size-12 rounded-full bg-[#233348] group-hover:bg-[#2d4059] flex items-center justify-center transition-all text-white"><span className="material-symbols-outlined">mic</span></div><span className="text-[10px] font-medium text-gray-400">Mute</span></button>
+                            <button className="flex flex-col items-center gap-1 group"><div className="size-12 rounded-full bg-[#233348] group-hover:bg-[#2d4059] flex items-center justify-center transition-all text-white"><span className="material-symbols-outlined">videocam</span></div><span className="text-[10px] font-medium text-gray-400">Camera</span></button>
+                            <button onClick={() => navigate('/post-review')} className="flex flex-col items-center gap-1 group"><div className="size-12 rounded-full bg-red-500/10 border border-red-500/50 group-hover:bg-red-500 group-hover:text-white flex items-center justify-center transition-all text-red-500 shadow-[0_0_15px_rgba(239,68,68,0.2)]"><span className="material-symbols-outlined">call_end</span></div><span className="text-[10px] font-medium text-red-400 group-hover:text-red-500">End</span></button>
+                        </div>
+                    </div>
+                </div>
+             );
+        };
+
+        // Screen 10: Post-Session Review
+        const PostReviewScreen = () => {
+             const navigate = useNavigate();
+             return (
+                <div className="relative flex h-screen w-full flex-col overflow-hidden max-w-md mx-auto border-x border-slate-800 bg-background-dark shadow-2xl">
+                    <div className="flex items-center bg-[#111822] p-4 pb-2 justify-between border-b border-slate-800/50 z-10">
+                        <button onClick={() => navigate(-1)} className="text-white flex size-10 shrink-0 items-center justify-center hover:bg-slate-800 rounded-full transition-colors"><span className="material-symbols-outlined">arrow_back</span></button>
+                        <h2 className="text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Review Session</h2>
+                        <div className="flex w-12 items-center justify-end"><button onClick={() => navigate('/dashboard')} className="text-[#92a9c9] hover:text-white transition-colors text-base font-bold leading-normal tracking-[0.015em] shrink-0">Done</button></div>
+                    </div>
+                    <div className="flex-1 overflow-y-auto pb-72 no-scrollbar bg-[#111822]">
+                        <div className="flex px-4 py-6">
+                            <div className="flex w-full flex-col gap-4">
+                                <div className="flex gap-4 items-center">
+                                    <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-16 w-16 border-2 border-[#233348]" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuAufpIqMQJQl5gJyUc16idd6BnEiNxmQDyenXO478N6b_3jVFgbVoKEI8wxW0sQedqozuQGGqeVd3t9RakzTmdng_GHQpDtN-IuKsyLuaqZ4VRsRTpsRM0ju1pf2NVQEAkQjO_lINEcNBL67XqpkPes9VquXqJ1qjrckeyCpJSih75GByy7NxYJlX6fAeyXS1sjb_fXjoyoVF3xKkkG-NM53iCB8PDuTc_mvmmGFXz3NROw5zrlzwBZwv51N7Y8MOev2bHE9Pqodvg")'}}></div>
+                                    <div className="flex flex-col justify-center">
+                                        <p className="text-white text-[20px] font-bold leading-tight tracking-[-0.015em]">Session with Sarah</p>
+                                        <p className="text-[#92a9c9] text-sm font-normal leading-normal mt-0.5">Oct 24 • 10:30 AM</p>
+                                        <div className="flex items-center gap-1.5 mt-1"><span className="material-symbols-outlined text-green-500 text-[18px]">check_circle</span><p className="text-green-500 text-sm font-semibold leading-normal">Accuracy: 85%</p></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-6 px-4">
+                            {/* Tutor Message */}
+                            <div className="flex items-end gap-3">
+                                <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full w-8 h-8 shrink-0 border border-white/10" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuBtZ8RUgR4RxyYVh1Ct5LAK9geQwZRSKgVGFLCH_xVcGo-EAcH5lNje7KBZmdCIEDomSRtofrTKd5PxUzfVFKQMLqcd-CMfJznLRgUh50TWEgx2_esobn9fw2ba2kaS8knshCE0P-HHdA6vo9XQnbc-hzH8iK3nQruHKGKXkjVk7V-9Q0tvz06aCiyCKhVn6EukwpHQXAG_4Ct0psO4wr5jVOpVrKvUyIousrsKrZ69cLNqCoMcOWQNuneKji0aWhKszSQm6XHvpd0")'}}></div>
+                                <div className="flex flex-1 flex-col gap-1 items-start max-w-[85%]">
+                                    <p className="text-[#92a9c9] text-[11px] font-medium ml-1">Tutor Sarah</p>
+                                    <div className="text-[15px] font-normal leading-relaxed rounded-2xl rounded-tl-sm px-4 py-3 bg-[#233348] text-white/90 shadow-sm">So, tell me about your weekend. Did you do anything fun?</div>
+                                </div>
+                            </div>
+                            {/* User Message (Error) */}
+                            <div className="flex items-end gap-3 flex-row-reverse group">
+                                <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full w-8 h-8 shrink-0 bg-slate-700 border border-white/10" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuAzlYn2v8rTJtCyCuK0LRDOnriH3nsEM5RQHL6MPhdc-uO8XzIxujM7rWnPd7VDiDHFyv5u_iVo65MjfBEOzjM-IjwRjhfFMIxDls43Vyn58eqyyyOwgVzRyw7fMtIhJVf_uycrehW6z8fqacBxie8CcBrb8nlWte5hZnQ977Ufw03vi18_sjm7m9FvvFIZjfd1KkUrCO0kZJd0EqnuaTy_X6rykl5fs6Z4s02LtYTeNfXVMLyZGp12BzFHgpCkkU5wI9RxswE9_mM")'}}></div>
+                                <div className="flex flex-1 flex-col gap-1 items-end max-w-[85%]">
+                                    <p className="text-[#92a9c9] text-[11px] font-medium mr-1">You</p>
+                                    <div className="text-[15px] font-normal leading-relaxed rounded-2xl rounded-tr-sm px-4 py-3 bg-[#136dec]/15 text-white shadow-sm border border-[#136dec]/20">I <span className="relative inline-block px-1 cursor-pointer"><span className="absolute inset-x-0 bottom-0 h-[2px] bg-orange-400/70 w-full animate-pulse"></span><span className="relative text-orange-200 font-medium">goed</span></span> to the park with my friends.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="absolute bottom-0 left-0 right-0 z-20">
+                         <div className="h-12 w-full bg-gradient-to-b from-transparent to-[#111822]"></div>
+                         <div className="bg-[#1e293b] rounded-t-[2rem] p-6 shadow-[0_-8px_30px_rgba(0,0,0,0.4)] border-t border-white/5 relative overflow-hidden">
+                            <div className="w-12 h-1.5 bg-slate-600/50 rounded-full mx-auto mb-6"></div>
+                            <div className="flex flex-col gap-5 relative z-10">
+                                <div className="flex items-center justify-between"><div className="flex items-center gap-2 text-orange-300"><span className="material-symbols-outlined text-[20px]">error</span><h4 className="uppercase text-xs font-bold tracking-wider">Grammar Correction</h4></div></div>
+                                <div className="flex items-stretch gap-0 bg-[#111822] rounded-xl border border-slate-700/50 overflow-hidden">
+                                    <div className="flex-1 p-4 bg-red-500/5 flex flex-col items-center justify-center border-r border-slate-700/50"><p className="text-[10px] text-slate-400 uppercase font-bold mb-1 tracking-wider">You Said</p><p className="text-lg text-slate-300 line-through decoration-red-400 decoration-2 decoration-wavy">goed</p></div>
+                                    <div className="w-8 flex items-center justify-center bg-[#18222e]"><span className="material-symbols-outlined text-slate-500 text-sm">arrow_forward</span></div>
+                                    <div className="flex-1 p-4 bg-green-500/5 flex flex-col items-center justify-center"><p className="text-[10px] text-slate-400 uppercase font-bold mb-1 tracking-wider">Better</p><p className="text-lg text-[#136dec] font-bold">went</p></div>
+                                </div>
+                                <div className="bg-[#233348]/50 p-4 rounded-xl"><p className="text-slate-300 text-sm leading-relaxed"><span className="font-bold text-white">Explanation:</span> "Go" is an irregular verb. The past tense form is "went".</p></div>
+                                <button className="w-full bg-[#136dec] hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98] mt-2"><span className="material-symbols-outlined">style</span> Add to Smart Review</button>
+                            </div>
+                         </div>
+                    </div>
+                </div>
+             );
+        };
+
+
+        // --- MAIN APP ---
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <Routes>
+                        <Route path="/" element={<WelcomeScreen />} />
+                        <Route path="/dashboard" element={<DashboardScreen />} />
+                        <Route path="/pre-class" element={<PreClassScreen />} />
+                        <Route path="/import" element={<ImportContentScreen />} />
+                        <Route path="/content-reader" element={<ContentReaderScreen />} />
+                        <Route path="/tutors" element={<TutorsScreen />} />
+                        <Route path="/smart-review" element={<SmartReviewScreen />} />
+                        <Route path="/profile" element={<ProfileScreen />} />
+                        <Route path="/virtual-class" element={<VirtualClassScreen />} />
+                        <Route path="/post-review" element={<PostReviewScreen />} />
+                    </Routes>
+                </MemoryRouter>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
